@@ -1,0 +1,42 @@
+build/
+dist/
+__pycache__/
+*.spec
+
+# 本地推广素材（含作者本人收款码/旧版素材，仅保存在本机，不入库）
+推广文案.txt
+赞赏支持页.html
+发帖配图/
+发帖配图_*.png
+GitHub下载二维码.png
+screenshots/发帖配图_*
+
+# 密钥与签名机密（永不入库）
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+*.crt
+*.cer
+.env
+.env.*
+signing.json
+签名信息.txt
+keystore.b64
+*.bundle
+*.log
+
+# 源码打包产物（由 source/index.html 复制，不重复提交）
+source/android/app/src/main/assets/index.html
+source/android/.gradle/
+source/android/build/
+source/android/app/build/
+source/windows/index.html
+
+# 本地化 / 中间产物
+*.bak
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db

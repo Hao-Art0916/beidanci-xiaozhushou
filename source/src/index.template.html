@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<meta name="mobile-web-app-capable" content="yes">
+
+<meta name="apple-mobile-web-app-title" content="背单词小助手">
+
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<meta name="theme-color" content="#3b5bdb">
+
+<title>背单词小助手</title>
+
+<style>
+/*__STYLES__*/
+</style>
+
+</head>
+
+<body>
+
+<div class="wrap">
+
+  <header>
+
+    <h1>背单词小助手</h1>
+
+    <span class="sub">内置考研 5500 / 雅思等词书 · 5532 大纲词 + 96 短语 + 20 长难句</span>
+
+    <span class="spacer"></span>
+
+    <span class="sub" id="saveStatus">纯本地保存 · 无云服务</span>
+
+    <button class="btn sm" id="themeBtn">深色模式</button>
+
+    <button class="btn sm" id="exportBtn">导出记录</button>
+
+    <button class="btn sm" id="importBtn">导入记录</button>
+
+    <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+
+    <span class="dl-bar">
+
+      <a class="btn sm primary" id="dlApkTop" href="#" target="_blank" rel="noopener">下载 APK</a>
+
+      <a class="btn sm" id="dlExeTop" href="#" target="_blank" rel="noopener">下载 EXE</a>
+
+    </span>
+
+  </header>
+
+
+
+  <div class="top-nav" id="topNav">
+
+    <button class="nav active" data-view="today">今日计划</button>
+
+    <button class="nav" data-view="ledger">学习台账</button>
+
+    <button class="nav" data-view="flash">单词卡</button>
+
+    <button class="nav" data-view="quiz">拼写默写</button>
+
+    <button class="nav" data-view="selftest">快速自测</button>
+
+    <button class="nav" data-view="exam">考试</button>
+
+    <button class="nav" data-view="report">学习报告</button>
+
+    <button class="nav" data-view="ai">AI 助手</button>
+
+    <button class="nav" data-view="mydecks">我的词卡</button>
+
+    <button class="nav" data-view="hub">词卡广场</button>
+
+
+    <button class="nav" data-view="list">列表速览</button>
+
+    <button class="nav" data-view="settings">复习设置</button>
+
+  </div>
+
+
+
+  <!-- 今日计划 -->
+
+  <section class="view active" id="view-today">
+
+    <div class="note-box" id="storageNote"></div>
+
+    <div class="cards">
+
+      <div class="stat"><div class="label">今日新词</div><div class="val"><span id="stNew">0</span><small> / <span id="stGoal">30</span></small></div><div class="bar"><i id="barNew"></i></div></div>
+
+      <div class="stat"><div class="label">今日到期复习</div><div class="val" id="stDue">0</div><div class="bar orange"><i id="barDue"></i></div></div>
+
+      <div class="stat"><div class="label">连续打卡</div><div class="val"><span id="stStreak">0</span><small> 天</small></div></div>
+
+      <div class="stat"><div class="label">已学 / 已掌握</div><div class="val"><span id="stLearned">0</span><small> / <span id="stMaster">0</span></small></div><div class="bar green"><i id="barMaster"></i></div></div>
+
+    </div>
+
+    <div class="panel">
+
+      <div class="row first">
+
+        <span class="sub">每日新词量：</span>
+
+        <select class="sel" id="goalSel">
+
+          <option value="10">10 词 / 天</option><option value="20">20 词 / 天</option>
+
+          <option value="30">30 词 / 天</option><option value="50">50 词 / 天</option>
+
+          <option value="100">100 词 / 天</option><option value="200">200 词 / 天</option>
+
+          <option value="custom">自定义…</option>
+
+        </select>
+
+        <input class="inp" id="goalCustom" type="number" min="1" max="1000" style="width:96px;display:none" placeholder="数值">
+
+        <span class="sub">遗忘曲线：</span>
+
+        <select class="sel" id="presetSel">
+
+          <option value="standard">标准艾宾浩斯</option>
+
+          <option value="compact">紧凑冲刺</option>
+
+          <option value="relaxed">宽松长线</option>
+
+          <option value="custom">自定义间隔</option>
+
+        </select>
+
+        <span class="spacer"></span>
+
+      </div>
+
+      <div class="row" style="margin-top:8px">
+
+        <span class="sub">背诵范围（可自选词表或我的卡组）：</span>
+
+        <select class="sel" id="studyBookSel" title="选择要背诵的词表或卡组（含自建/导入卡组）" style="min-width:280px"></select>
+
+        <button class="btn primary" id="startNewBtn">开始背诵</button>
+
+        <button class="btn purple" id="startDueBtn" title="跳过测试直接复习到期词；推荐先做「复习词汇测试」">直接复习到期词</button>
+
+      </div>
+
+      <div class="row" id="todayLadder"></div>
+
+    </div>
+
+    <div class="panel">
+
+      <h3 style="margin:0 0 4px;font-size:15px">近 7 天学习量</h3>
+
+      <div class="sub">蓝色为当日新学词数，橙色为当日复习条数</div>
+
+      <div class="week" id="weekChart"></div>
+
+    </div>
+
+    <div class="panel" id="todayProgressPanel">
+      <div class="row first"><h3 style="margin:0;font-size:15px">今日背诵进度</h3><span class="sub" id="todayProgressInfo"></span><span class="spacer"></span><button class="btn sm" id="todayRecordsBtn">今日背诵记录</button></div>
+      <div id="todayProgressBody" style="margin-top:8px"></div>
+    </div>
+
+    <div class="panel" id="todayExamPanel">
+      <div class="row first">
+        <h3 style="margin:0;font-size:15px">今日学习与测试</h3>
+        <span class="sub" id="todayExamStatus">今日学习考试：未完成</span>
+        <span class="spacer"></span>
+        <button class="btn sm primary" id="todayExamDailyBtn">今日学习考试</button>
+        <button class="btn sm purple" id="todayExamReviewBtn">复习词汇测试</button>
+        <button class="btn sm" id="todayExamWrongBtn">错词重试</button>
+        <button class="btn sm" id="todayExamGoBtn">考试中心</button>
+        <button class="btn sm" id="todayLedgerBtn">学习台账</button>
+      </div>
+      <div class="sub" id="todayExamHint" style="margin-top:8px"></div>
+    </div>
+
+  </section>
+
+
+
+  <!-- 学习台账 -->
+
+  <section class="view" id="view-ledger">
+
+    <div class="cards">
+
+      <div class="stat"><div class="label">今日新学（计划）</div><div class="val"><span id="ldNewDone">0</span><small> / <span id="ldNewGoal">0</span></small></div><div class="bar"><i id="ldNewBar"></i></div></div>
+
+      <div class="stat"><div class="label">今日学习考试可考</div><div class="val" id="ldExamPool">0</div><div class="sub" id="ldExamInfo"></div></div>
+
+      <div class="stat"><div class="label">今日待复习</div><div class="val" id="ldDue">0</div><div class="sub" id="ldReviewInfo"></div></div>
+
+      <div class="stat"><div class="label">已学 / 已掌握</div><div class="val"><span id="ldLearned">0</span><small> / <span id="ldMaster">0</span></small></div></div>
+
+    </div>
+
+    <div class="panel">
+
+      <div class="row first"><h3 style="margin:0;font-size:15px">学习台账</h3><span class="sub" id="ldInfo"></span><span class="spacer"></span><button class="btn sm" data-laction="exportLedger">导出台账 CSV</button><button class="btn sm primary" data-laction="examDaily">今日学习考试</button><button class="btn sm purple" data-laction="examReview">复习词汇测试</button><button class="btn sm" data-laction="examWrong">错词重试</button></div>
+
+      <div class="ledger-tabs" id="ldTabs"><button class="chip active" data-ltab="todayNew">今日新学</button><button class="chip" data-ltab="todayExam">今日考试清单</button><button class="chip" data-ltab="todayReview">今日复习清单</button><button class="chip" data-ltab="records">今日背诵记录</button><button class="chip" data-ltab="learned">已学全部</button><button class="chip" data-ltab="wrong">错词本</button><button class="chip" data-ltab="leech">难词</button></div>
+
+      <div class="ledger-actions" id="ldActions"></div>
+
+      <div class="sub" id="ldTabInfo" style="margin-top:8px"></div>
+
+      <div class="ledger-list" id="ldList"></div>
+
+    </div>
+
+  </section>
+
+
+
+  <!-- 单词卡 -->
+
+  <section class="view" id="view-flash">
+
+    <div class="panel">
+
+      <div class="row first">
+
+        <span class="sub">范围：</span>
+
+        <button class="chip active" data-scope="todayNew">今日新词</button>
+
+        <button class="chip" data-scope="due">今日复习</button>
+
+        <button class="chip" data-scope="all">全部词表</button>
+
+        <button class="chip" data-scope="high">高频核心</button>
+
+        <button class="chip" data-scope="core">真题核心</button>
+
+        <button class="chip" data-scope="unlearned">未学</button>
+
+        <button class="chip" data-scope="learned">已学</button>
+
+        <button class="chip" data-scope="mastered">已掌握</button>
+
+        <button class="chip" data-scope="leech">难词强化</button>
+
+        <button class="chip" data-scope="deck">我的卡组</button>
+
+        <select class="sel" id="flashDeckSel" title="切换我的卡组（自建/导入）" style="min-width:160px"></select>
+
+        <span class="spacer"></span>
+
+        <select class="sel" id="flashCat"><option value="全部">全部语义分类</option></select>
+
+        <button class="chip" id="flashShuffle">打乱</button>
+
+        <button class="chip" id="flashSpeak">朗读：关</button>
+
+      </div>
+
+      <div class="row">
+
+        <span class="sub">卡片模式：</span>
+
+        <div class="seg" id="cardMode">
+
+          <button data-mode="translate" class="active">翻译卡背诵</button>
+
+          <button data-mode="blank">空白卡自测</button>
+
+        </div>
+
+        <button class="chip" id="noteToggleBtn" style="display:none">显示注释</button>
+
+        <label class="check"><input type="checkbox" id="showIPA" checked>显示音标</label>
+
+        <label class="check"><input type="checkbox" id="showEx" checked>显示例句</label>
+
+        <label class="check"><input type="checkbox" id="showRoot" checked>词根记忆</label>
+
+        <label class="check"><input type="checkbox" id="showMn" checked>联想记忆</label>
+
+        <span class="spacer"></span>
+
+        <span class="sub" id="flashScopeInfo"></span>
+
+      </div>
+
+    </div>
+
+    <div class="flash-card" id="flashCard">
+
+      <div class="meta" id="flashMeta"></div>
+
+      <div id="flashFront">
+
+        <div class="headword" id="flashWord"></div>
+
+        <div class="pos" id="flashPos"></div>
+
+        <div class="blank-note" id="blankNote" style="display:none"></div>
+
+      </div>
+
+      <div id="flashBack" style="display:none">
+
+        <div class="back-meaning" id="flashMeaning"></div>
+
+        <div class="back-meaning-extra" id="flashMeaningExtra" style="display:none"></div>
+
+        <div class="blank-prompt" id="blankPrompt" style="display:none">先凭记忆回想中文释义，再点下方「显示答案」核对</div>
+
+        <div class="back-sub" id="flashSub" style="display:none"></div>
+
+      </div>
+
+      <div class="hint" id="flashHint"></div>
+
+    </div>
+
+    <div class="actions">
+
+      <button class="btn" id="speakOne">朗读</button>
+
+      <button class="btn purple" id="aiWordBtn">AI 详解</button>
+
+      <button class="btn" id="memEditBtn">编辑记忆</button>
+
+      <button class="btn" id="revealBtn" style="display:none">显示答案</button>
+
+      <button class="btn bad" data-rate="again">忘记</button>
+
+      <button class="btn mid" data-rate="hard">模糊</button>
+
+      <button class="btn good" data-rate="good">记住</button>
+
+      <button class="btn" data-rate="easy">简单</button>
+
+      <button class="btn" id="prevBtn">上一个</button>
+
+      <button class="btn primary" id="nextBtn">下一个</button>
+
+    </div>
+
+    <div class="panel" id="flashLearnedPanel" style="margin-top:14px">
+
+      <div class="row first">
+
+        <h3 style="margin:0;font-size:15px">已学习（今日）</h3>
+
+        <span class="sub" id="flashLearnedInfo"></span>
+
+        <span class="spacer"></span>
+
+        <button class="btn sm primary" id="flashLearnedExamBtn">今日学习考试</button>
+
+      </div>
+
+      <div id="flashLearnedList" class="learned-grid" style="margin-top:10px"></div>
+
+    </div>
+
+    <div class="panel" id="memPanel" style="display:none;margin-top:14px">
+      <div class="row first">
+        <b style="font-size:15px">词根记忆 / 联想记忆（当前卡）</b>
+        <span class="spacer"></span>
+        <button class="btn sm purple" id="memAIBtn">AI 生成</button>
+        <button class="btn sm primary" id="memSaveBtn">保存记忆</button>
+        <button class="btn sm" id="memClearBtn">恢复默认 / 清空</button>
+        <button class="btn sm" id="memCloseBtn">收起</button>
+      </div>
+      <div class="sub" id="memHint" style="margin-top:4px"></div>
+      <div class="form-grid" style="margin-top:8px">
+        <div><label>词根记忆（拆词根/词缀，可选）</label><textarea class="ta" id="memRoot" style="width:100%;min-height:64px;box-sizing:border-box;font-family:ui-monospace,Consolas,monospace;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)"></textarea></div>
+        <div><label>联想记忆（谐音/画面/拆词，可选）</label><textarea class="ta" id="memMn" style="width:100%;min-height:64px;box-sizing:border-box;font-family:ui-monospace,Consolas,monospace;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)"></textarea></div>
+      </div>
+      <div class="sub" id="memStatus" style="margin-top:6px"></div>
+    </div>
+
+    <div class="sub" style="text-align:center;margin-top:10px" id="ratePreview"></div>
+
+  </section>
+
+
+
+  <!-- 拼写默写 -->
+
+  <section class="view" id="view-quiz">
+
+    <div class="panel">
+
+      <div class="row first">
+
+        <span class="sub">默写范围：</span>
+
+        <button class="chip active" data-qscope="todayNew">今日新词</button>
+
+        <button class="chip" data-qscope="due">今日复习</button>
+
+        <button class="chip" data-qscope="high">高频核心</button>
+
+        <button class="chip" data-qscope="all">全部词表</button>
+
+        <button class="chip" data-qscope="deck">我的卡组</button>
+
+        <span class="spacer"></span>
+
+        <span class="sub" id="quizScopeInfo"></span>
+
+      </div>
+
+      <div class="row">
+
+        <span class="sub">默写顺序：</span>
+
+        <div class="seg" id="quizOrder">
+
+          <button data-order="seq" class="active">按背诵顺序</button>
+
+          <button data-order="random">打乱顺序</button>
+
+        </div>
+
+        <span class="sub">默写方向：</span>
+
+        <div class="seg" id="quizDir">
+
+          <button data-dir="en" class="active">看中文写英文</button>
+
+          <button data-dir="cn">看英文写注释</button>
+
+        </div>
+
+        <button class="chip" id="quizReshuffle" style="display:none">重新打乱</button>
+
+      </div>
+
+    </div>
+
+    <div class="quiz-box">
+
+      <div class="sub" id="quizMeta"></div>
+
+      <div class="quiz-prompt" id="quizPrompt"></div>
+
+      <input class="quiz-input" id="quizInput" placeholder="输入对应的英文单词或短语" autocomplete="off" spellcheck="false">
+
+      <div class="row first" style="justify-content:center;margin-top:16px">
+
+        <button class="btn primary" id="checkBtn">检查答案</button>
+
+        <button class="btn" id="quizRevealBtn">显示答案</button>
+
+        <button class="btn" id="quizNextBtn">下一个</button>
+
+      </div>
+
+      <div class="row first" id="cnJudge" style="justify-content:center;display:none">
+
+        <span class="sub">对照上方参考答案自评：</span>
+
+        <button class="btn good" id="cnOk">写对了</button>
+
+        <button class="btn bad" id="cnNo">不一致</button>
+
+      </div>
+
+      <div class="quiz-feedback" id="quizFeedback"></div>
+
+      <div id="quizAnswer" style="font-size:18px"></div>
+
+    </div>
+
+  </section>
+
+
+
+  <!-- 快速自测筛词 -->
+
+  <section class="view" id="view-selftest">
+
+    <div class="panel">
+
+      <div class="row first">
+
+        <span class="sub">自测范围：</span>
+
+        <button class="chip" data-tscope="words">全部单词</button>
+
+        <button class="chip" data-tscope="high">高频核心</button>
+
+        <button class="chip active" data-tscope="active" title="只测还没剔除的词（推荐）">未剔除（跳过已会）</button>
+
+        <button class="chip" data-tscope="excludedDue">已剔除到期复测</button>
+
+        <button class="chip" data-tscope="excludedAll">全部已剔除</button>
+
+        <button class="chip" data-tscope="deck">我的卡组</button>
+
+        <span class="spacer"></span>
+
+        <button class="btn sm primary" id="testStartBtn">开始自测</button>
+
+        <button class="btn sm" id="testResumeBtn" style="display:none">继续上次</button>
+
+        <button class="btn sm" id="testShuffleBtn">打乱顺序</button>
+
+      </div>
+
+      <div class="row">
+
+        <span class="sub">复测周期：</span>
+
+        <select class="sel" id="retestSel">
+
+          <option value="0">不复测（永久剔除）</option>
+
+          <option value="3">3 天后复测</option>
+
+          <option value="7">7 天后复测</option>
+
+          <option value="15">15 天后复测</option>
+
+          <option value="30">30 天后复测</option>
+
+        </select>
+
+        <span class="sub" id="testStats"></span>
+
+      </div>
+
+    </div>
+
+    <div class="flash-card" id="testCard">
+
+      <div class="meta" id="testMeta"></div>
+
+      <div id="testContent"></div>
+
+      <div class="hint" id="testHint"></div>
+
+    </div>
+
+    <div class="actions">
+
+      <button class="btn good" id="testKnowBtn">认识 · 移出背诵</button>
+
+      <button class="btn bad" id="testUnknownBtn">不认识 · 保留背诵</button>
+
+      <button class="btn" id="testSkipBtn">跳过</button>
+
+      <button class="btn sm" id="testPauseBtn" style="display:none">保存并退出</button>
+
+    </div>
+
+    <div class="panel" id="bulkPanel" style="margin-top:16px">
+      <h3 style="margin:0 0 8px;font-size:16px">批量剔除 / 恢复（已会的词不用一个个点）</h3>
+      <div class="row first">
+        <span class="sub">基础词一键剔除（按 CEFR）：</span>
+        <button class="btn sm" id="bulkA1A2Btn">A1+A2 基础词</button>
+        <button class="btn sm" id="bulkA1Btn">A1</button>
+        <button class="btn sm" id="bulkA2Btn">A2</button>
+        <span class="sub" id="bulkInfo"></span>
+      </div>
+      <div class="row"><span class="sub">或粘贴你一定会的一批词（每行一个 / 空格 / 逗号 / 顿号分隔；短语请用逗号或换行）：</span></div>
+      <textarea id="bulkWords" style="width:100%;min-height:70px;box-sizing:border-box;font-family:ui-monospace,Consolas,monospace;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)" placeholder="abandon, ability, account for, ..."></textarea>
+      <div class="row first">
+        <button class="btn sm primary" id="bulkExcludeBtn">标为已会 · 移出背诵</button>
+        <button class="btn sm" id="bulkRestoreBtn">从剔除中恢复</button>
+        <button class="btn sm" id="bulkUndoBtn" style="display:none">撤销上次批量操作</button>
+        <span class="sub" id="bulkStatus"></span>
+      </div>
+      <div class="sub" style="margin-top:6px">基础词按 CEFR 等级统计；批量操作遵守上方「复测周期」（设为「不复测」即永久剔除）。可随时撤销上一次批量操作。</div>
+    </div>
+
+    <div class="sub" style="text-align:center;margin-top:10px">键盘：← 不认识 · → 认识 · 空格 跳过。判定「认识」的词会被移出每日新词、复习队列与背诵卡；到复测周期后重新出现在「已剔除到期复测」。自测进度自动保存，可随时「保存并退出」，下次进入继续。</div>
+
+  </section>
+
+
+
+
+  <!-- 考试模式 -->
+  <section class="view" id="view-exam">
+    <div class="cards">
+      <div class="stat"><div class="label">今日学习考试（只考今日已学）</div><div class="val" id="examTodayBadge" style="font-size:22px">未完成</div><div class="sub" id="examTodayScore">须在今日完成（23:59 截止）</div></div>
+      <div class="stat"><div class="label">考试次数</div><div class="val" id="examCount">0</div></div>
+      <div class="stat"><div class="label">平均分</div><div class="val" id="examAvg">-</div></div>
+      <div class="stat"><div class="label">最高分 / 通过率</div><div class="val"><span id="examBest">-</span><small> / <span id="examPassRate">-</span></small></div></div>
+    </div>
+    <div id="examStage"></div>
+    <div id="examAux">
+      <div class="panel" id="examSettingsPanel">
+        <div class="row first">
+          <h3 style="margin:0;font-size:15px">考试设置</h3>
+          <span class="sub">更改后立即生效，下一场考试应用</span>
+          <span class="spacer"></span>
+          <button class="btn sm" id="examExportCsvBtn">导出成绩 CSV</button>
+        </div>
+        <div class="row first" style="margin-top:10px">
+          <span class="sub">题目数量：</span>
+          <select class="sel" id="examCountSel"><option value="10">10 题</option><option value="20">20 题</option><option value="30">30 题</option><option value="50">50 题</option><option value="0">全部</option></select>
+          <span class="sub">时间限制：</span>
+          <select class="sel" id="examMinutesSel"><option value="10">10 分钟</option><option value="15">15 分钟</option><option value="20">20 分钟</option><option value="30">30 分钟</option><option value="0">不限时</option></select>
+          <span class="sub">及格线：</span>
+          <select class="sel" id="examPassSel"><option value="60">60 分</option><option value="70">70 分</option><option value="80">80 分</option><option value="90">90 分</option></select>
+        </div>
+        <div class="row">
+          <span class="sub">考试模式：</span>
+          <select class="sel" id="examModeSel">
+            <option value="dictation">听写（给读音，写英文和中文翻译）</option>
+            <option value="writeZh">给英文写中文（输入）</option>
+            <option value="zh2enWrite">给中文写英文（输入）</option>
+            <option value="mixed">混合（前三种随机）</option>
+          </select>
+          <label class="check"><input type="checkbox" id="examSchedule">考试结果自动调整复习计划</label>
+        </div>
+        <div class="sub" style="margin-top:4px">考试模式可自由选择：听写（给读音，写英文和中文翻译）、给英文写中文（输入）、给中文写英文（输入）、混合（前三种随机）。「今日学习考试」只考今天已学新词（即背诵页「已学习」清单，打乱顺序抽题）；「复习词汇测试」只考到期复习词，先考后复习；「错词重试」只考错题本。答对推进复习，答错进错题本并按「忘记」重置（可关闭自动调整）。</div>
+      </div>
+      <div class="panel" id="examWrongPanel">
+        <div class="row first">
+          <h3 style="margin:0;font-size:15px">错题本</h3>
+          <span class="sub" id="wrongInfo"></span>
+          <span class="spacer"></span>
+          <button class="btn sm primary" id="wrongRedoBtn">错词重试</button>
+          <button class="btn sm" id="wrongClearBtn">清空错题本</button>
+        </div>
+        <div id="wrongList" style="margin-top:8px"></div>
+      </div>
+      <div class="panel" id="examHistoryPanel">
+        <div class="row first">
+          <h3 style="margin:0;font-size:15px">考试记录</h3>
+          <span class="sub" id="examHistInfo"></span>
+          <span class="spacer"></span>
+          <button class="btn sm" id="examClearHistBtn">清空记录</button>
+        </div>
+        <div id="examHistory" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 学习报告 -->
+  <section class="view" id="view-report">
+    <div class="cards">
+      <div class="stat"><div class="label">已学 / 总词条</div><div class="val"><span id="repLearned">0</span><small> / <span id="repTotal">0</span></small></div><div class="bar"><i id="repLearnedBar"></i></div></div>
+      <div class="stat"><div class="label">已掌握 / 掌握率</div><div class="val"><span id="repMaster">0</span><small> / <span id="repMasterRate">0%</span></small></div><div class="bar green"><i id="repMasterBar"></i></div></div>
+      <div class="stat"><div class="label">连续打卡 / 学习天数</div><div class="val"><span id="repStreak">0</span><small> 天 / <span id="repDays">0</span> 天</small></div></div>
+      <div class="stat"><div class="label">考试次数 / 平均分</div><div class="val"><span id="repExamCount">0</span><small> 次 / <span id="repExamAvg">-</span></small></div></div>
+    </div>
+    <div class="panel">
+      <div class="row first"><h3 style="margin:0;font-size:15px">近 30 天学习趋势</h3><span class="sub">格子颜色越深，学习量越大（新学 + 复习）</span><span class="spacer"></span><button class="btn sm" id="repExportBtn">导出学习报告</button></div>
+      <div class="heat-grid" id="repActivity"></div>
+      <div class="sub" id="repActivityInfo" style="margin-top:8px"></div>
+    </div>
+    <div class="panel">
+      <div class="row first"><h3 style="margin:0;font-size:15px">未来 7 天复习预测</h3><span class="sub" id="repForecastInfo"></span></div>
+      <div class="week" id="repForecast"></div>
+    </div>
+    <div class="settings-grid">
+      <div class="setting-card"><h3>掌握度分布</h3><div id="repMasterDist"></div></div>
+      <div class="setting-card"><h3>词库分类掌握</h3><div class="sub">仅显示已学 ≥ 5 的分类，掌握率低的排在前面</div><div id="repCats"></div></div>
+    </div>
+    <div class="panel">
+      <div class="row first"><h3 style="margin:0;font-size:15px">近 10 次考试成绩</h3><span class="sub" id="repExamInfo"></span><span class="spacer"></span><button class="btn sm" id="repWrongRedo">错词重试</button></div>
+      <div id="repExamList" style="margin-top:6px"></div>
+    </div>
+    <div class="panel">
+      <div class="row first"><h3 style="margin:0;font-size:15px">错题本高频词</h3><span class="sub" id="repWrongInfo"></span></div>
+      <div id="repWrongList" style="margin-top:4px"></div>
+    </div>
+    <div class="panel">
+      <h3 style="margin:0 0 4px;font-size:15px">快速自测记录</h3>
+      <div id="repTestList"></div>
+    </div>
+  </section>
+
+  <!-- AI 助手 -->
+
+  <section class="view" id="view-ai">
+
+    <div class="panel">
+
+      <div class="row first">
+
+        <span class="sub">AI 接口：</span>
+
+        <select class="sel" id="aiProvider"></select>
+
+        <input class="inp" id="aiBaseUrl" placeholder="Base URL（OpenAI 兼容，如 https://api.deepseek.com/v1）" style="flex:1;min-width:220px">
+
+        <input class="inp" id="aiModel" placeholder="模型名" style="width:170px">
+
+      </div>
+
+      <div class="row">
+
+        <input class="inp" id="aiKey" type="password" placeholder="API Key（仅存本机浏览器；本地 Ollama 可留空）" style="flex:1;min-width:220px">
+
+        <button class="btn sm" id="aiKeyShow">显示</button>
+
+        <span class="sub">温度</span>
+
+        <input class="inp" id="aiTemp" type="number" min="0" max="2" step="0.1" style="width:76px">
+
+        <button class="btn sm primary" id="aiTestBtn">测试连接</button>
+
+        <button class="btn sm" id="aiSaveBtn">保存配置</button>
+
+        <label class="check"><input type="checkbox" id="aiEnabled" checked>允许 AI 联网请求</label>
+
+      </div>
+
+      <p class="sub" style="margin:10px 0 0">支持任意 OpenAI 兼容接口（含国产大模型与本地 Ollama）。API Key 只保存在本机浏览器、不随记录导出；只有你勾选「允许 AI 联网请求」并点击提问时，才会把当前词条或输入内容发给你配置的模型服务商，学习记录与自测数据不上传。取消勾选即可关闭全部 AI 请求；AI 对话历史默认不随学习记录导出。</p>
+
+    </div>
+
+    <div class="panel">
+
+      <div class="row first">
+
+        <span class="sub">讲解方式：</span>
+
+        <button class="chip active" data-aimode="word">单词精讲</button>
+
+        <button class="chip" data-aimode="sentence">长难句精讲</button>
+
+        <button class="chip" data-aimode="synonym">近义词辨析</button>
+
+        <button class="chip" data-aimode="example">真题语境造句</button>
+
+        <button class="chip" data-aimode="free">自由问答</button>
+
+        <span class="spacer"></span>
+
+        <button class="btn sm" id="aiFromCard">带入当前单词卡</button>
+
+      </div>
+
+      <textarea class="ai-input" id="aiInput" style="margin-top:12px" placeholder="输入要讲解的单词、短语、长难句或问题…"></textarea>
+
+      <div class="row">
+
+        <button class="btn primary" id="aiRunBtn">让 AI 讲解</button>
+
+        <button class="btn" id="aiClearBtn">清空结果</button>
+
+        <span class="sub" id="aiStatus"></span>
+
+      </div>
+
+      <div class="ai-result" id="aiResult" style="margin-top:12px">配置好接口后，点「让 AI 讲解」即可获得词根词缀、常见搭配、真题语境与助记等讲解。</div>
+
+      <div class="ai-history" id="aiHistory"></div>
+
+      <div class="row first" style="margin-top:10px">
+        <button class="btn sm" id="aiClearHistBtn">清空对话历史</button>
+        <button class="btn sm" id="aiClearKeyBtn">清除本机 Key</button>
+        <span class="sub">仅清除本机记录；不会撤销服务商已收到的请求</span>
+      </div>
+
+    </div>
+
+  </section>
+
+
+
+  <!-- 我的词卡 -->
+
+  <section class="view" id="view-mydecks">
+
+    <div class="panel">
+
+      <h3 style="margin:0 0 4px;font-size:15px">我的卡组</h3>
+
+      <div class="sub">自建词卡保存在本机浏览器，可导出 JSON 分享给别人；加入背诵后同样支持空白卡、默写、自测与遗忘曲线。</div>
+
+      <div class="deck-list" id="deckList"></div>
+
+      <div class="row first">
+
+        <input class="inp" id="newDeckName" style="flex:1;min-width:160px" placeholder="新卡组名称，如：雅思高频词">
+
+        <input class="inp" id="newDeckDesc" style="flex:1;min-width:160px" placeholder="简介（可选）">
+
+        <button class="btn primary" id="createDeckBtn">新建卡组</button>
+
+        <button class="btn" id="importDeckBtn">导入卡组 JSON</button>
+
+        <input type="file" id="deckFile" accept=".json,application/json" style="display:none">
+
+      </div>
+
+      <div class="paste-box" style="margin-top:10px">
+
+        <div class="sub" style="margin-bottom:6px">平板点「导入卡组 JSON」没反应时，把卡组 JSON 文本粘贴到下方直接导入（不需要文件选择器）：</div>
+
+        <textarea class="ta" id="deckPaste" placeholder='{"format":"kaoyan-vocab-deck","name":"我的卡组","items":[{"k":"abandon","m":"放弃"}]}'></textarea>
+
+        <div class="row first" style="margin-top:8px">
+
+          <button class="btn sm primary" id="deckPasteBtn">粘贴 JSON 导入</button>
+
+          <span class="import-status" id="deckImportStatus"></span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="panel" id="deckActions" style="display:none">
+
+      <div class="row first">
+
+        <b id="deckTitle" style="font-size:15px"></b>
+
+        <span class="sub" id="deckInfo"></span>
+
+        <span class="spacer"></span>
+
+        <button class="btn primary" id="deckFlashBtn">背诵此卡组</button>
+
+        <button class="btn purple" id="deckQuizBtn">默写此卡组</button>
+
+        <button class="btn" id="deckTestBtn">自测此卡组</button>
+
+        <button class="btn sm" id="exportDeckBtn">导出卡组</button>
+
+        <button class="btn sm bad" id="deleteDeckBtn">删除卡组</button>
+
+      </div>
+
+    </div>
+
+    <div class="panel" id="deckEditor" style="display:none">
+
+      <h3 style="margin:0 0 4px;font-size:15px">添加词条</h3>
+
+      <div class="form-grid">
+
+        <div><label>英文单词 / 短语 / 句子（必填）</label><input class="inp" id="cardK" placeholder="如：take into account"></div>
+
+        <div><label>中文释义（必填）</label><input class="inp" id="cardM" placeholder="如：考虑到；把…计入"></div>
+
+        <div><label>音标（可选）</label><input class="inp" id="cardP" placeholder="如：/teɪk/"></div>
+
+        <div><label>备注 / 用法（可选）</label><input class="inp" id="cardN" placeholder="如：及物动词短语"></div>
+
+        <div><label>词根记忆（可选）</label><input class="inp" id="cardRoot" placeholder="如：a 加强 + bandon 控制"></div>
+
+        <div><label>联想记忆（可选）</label><input class="inp" id="cardMn" placeholder="如：a band on 想象一个乐队离开"></div>
+
+      </div>
+
+      <div style="margin-top:10px"><label class="sub">例句（可选）</label><input class="inp" id="cardEx" style="width:100%;box-sizing:border-box" placeholder="英文例句"></div>
+
+      <div class="row first" style="margin-top:12px"><button class="btn primary" id="addCardBtn">添加词条</button><span class="sub" id="cardMsg"></span></div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+
+      <h3 style="margin:0 0 4px;font-size:15px">批量粘贴导入</h3>
+
+      <div class="sub">每行一条，用 <b>|</b> 或 <b>Tab</b> 分隔英文与中文；可选第 3 列「词根记忆」、第 4 列「联想记忆」，例如：<code>abandon | 放弃 | a 加强 + bandon 控制 | a band on</code>（只有两列时仍按「英文 | 中文」处理）</div>
+
+      <textarea class="ta" id="bulkText" style="margin-top:8px" placeholder="abandon | 放弃 | a 加强 + bandon 控制 | a band on&#10;benefit from | 从…中受益"></textarea>
+
+      <div class="row first" style="margin-top:10px"><button class="btn primary" id="bulkAddBtn">批量导入</button><span class="sub" id="bulkMsg"></span></div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+
+      <div class="row first"><b>卡组条目</b><span class="sub" id="deckCount"></span></div>
+
+      <div id="deckItems" style="margin-top:8px"></div>
+
+    </div>
+
+  </section>
+
+
+
+  <!-- 词卡广场 -->
+
+  <section class="view" id="view-hub">
+
+    <div class="note-box">零成本社区词卡广场：无需账号与付费后端。任何人按模板在 GitHub 提交词卡包，维护者合并后即出现在下方列表；也可以直接导入别人分享的卡组 JSON 使用。</div>
+
+    <div class="panel">
+
+      <div class="row first">
+
+        <b style="font-size:15px">社区词卡包</b>
+
+        <span class="spacer"></span>
+
+        <button class="btn primary" id="submitDeckBtn">发布我的词卡包</button>
+
+        <button class="btn" id="hubImportBtn">导入分享的卡组 JSON</button>
+
+      </div>
+
+      <div class="paste-box" style="margin-top:12px">
+
+        <div class="sub" style="margin-bottom:6px">平板粘贴导入卡组 JSON（无需文件选择器，离线可用）：</div>
+
+        <textarea class="ta" id="hubPaste" placeholder='{"format":"kaoyan-vocab-deck","name":"我的卡组","items":[{"k":"abandon","m":"放弃"}]}'></textarea>
+
+        <div class="row first" style="margin-top:8px">
+
+          <button class="btn sm primary" id="hubPasteBtn">粘贴导入卡组</button>
+
+          <span class="import-status" id="hubImportStatus"></span>
+
+        </div>
+
+      </div>
+
+      <div class="hub-grid" id="hubGrid" style="margin-top:14px"></div>
+
+    </div>
+
+    <div class="panel dl-panel">
+
+      <h3>下载客户端 · 离线安装使用</h3>
+
+      <p class="dl-hint">不需要一直打开网页：安卓平板 / 手机安装 APK，Windows 电脑双击 EXE 即可离线背诵；两边用「导出记录 / 导入记录」同步学习进度。网页只作介绍与下载入口，也可直接加桌面图标使用。</p>
+
+      <div class="dl-bar">
+
+        <a class="btn primary" id="dlApkBig" href="#" target="_blank" rel="noopener">下载安卓 APK</a>
+
+        <a class="btn" id="dlExeBig" href="#" target="_blank" rel="noopener">下载 Windows EXE</a>
+
+        <a class="btn sm" href="https://github.com/Hao-Art0916/beidanci-xiaozhushou/releases/latest" target="_blank" rel="noopener">GitHub Releases 备用下载</a>
+
+      </div>
+
+    </div>
+
+    <div class="panel">
+
+      <h3 style="margin:0 0 6px;font-size:15px">如何发布与被发现</h3>
+
+      <p class="sub" style="line-height:1.9">1）在「我的词卡」做好卡组并导出 JSON；2）点上方「发布我的词卡包」，在 GitHub 按模板填写词卡名称、适用考试、简介并附上 JSON；3）合并后所有人都能在这里看到并一键导入。发布入口免费，不产生服务器费用。</p>
+
+    </div>
+
+  </section>
+
+
+
+
+
+
+
+  <!-- 列表速览 -->
+
+  <section class="view" id="view-list">
+
+    <div class="toolbar row first" style="margin:0 0 14px">
+
+      <input class="inp" id="searchInput" style="flex:1;min-width:200px" placeholder="搜索英文、音标、释义、例句或来源…">
+
+      <button class="chip" id="toggleBlur">遮住中文</button>
+
+      <button class="chip" id="downloadBtn">导出当前范围 (TSV)</button>
+
+      <span class="sub" id="listCount"></span>
+
+    </div>
+
+    <div id="listWrap"></div>
+
+    <div class="pager" id="pager"></div>
+
+  </section>
+
+
+
+  <!-- 复习设置 -->
+
+  <section class="view" id="view-settings">
+
+    <div class="settings-grid">
+
+      <div class="setting-card">
+
+        <h3>每日新词量</h3>
+
+        <p>每天自动安排的新词数量，完成后可继续在「全部词表」自由学习。</p>
+
+        <div class="row first">
+
+          <input class="inp" id="setDaily" type="number" min="1" max="1000" style="width:110px">
+
+          <span class="sub">词 / 天</span>
+
+        </div>
+
+        <div class="row" id="dailyChips"></div>
+
+      </div>
+
+      <div class="setting-card">
+
+        <h3>遗忘曲线间隔</h3>
+
+        <p>复习间隔按「忘记 → 模糊 → 记住 → 简单」分级推进，单位分钟。</p>
+
+        <select class="sel" id="setPreset" style="width:100%">
+
+          <option value="standard">标准艾宾浩斯（5分→30分→12时→1天→2天→4天→7天→15天→30天→60天）</option>
+
+          <option value="compact">紧凑冲刺（1分→10分→1时→1天→2天→3天→7天→14天→30天）</option>
+
+          <option value="relaxed">宽松长线（10分→1时→1天→3天→7天→15天→30天→60天→120天）</option>
+
+          <option value="custom">自定义间隔</option>
+
+        </select>
+
+        <div class="row" id="customRow" style="display:none">
+
+          <input class="inp" id="setCustom" style="flex:1" placeholder="例：5m,30m,12h,1d,2d,4d,7d,15d">
+
+        </div>
+
+        <div class="ladder" id="ladderPreview"></div>
+
+        <div class="row first" style="margin-top:10px"><span class="sub">复习排序：</span><select class="sel" id="setReviewSort"><option value="due">按到期时间</option><option value="leech">难词优先</option></select><span class="sub">难词优先：错误次数越多/易度越低的词越靠前</span></div>
+
+      </div>
+
+      <div class="setting-card">
+
+        <h3>卡片与朗读</h3>
+
+        <label class="check"><input type="checkbox" id="setIPA">显示英式音标</label>
+
+        <label class="check"><input type="checkbox" id="setEx">显示真题例句与译文</label>
+
+        <label class="check"><input type="checkbox" id="setRoot">显示词根记忆</label>
+
+        <label class="check"><input type="checkbox" id="setMn">显示联想记忆</label>
+
+        <label class="check"><input type="checkbox" id="setAutoSpeak">翻卡时自动朗读英文</label>
+
+        <div class="row first" style="margin-top:8px"><span class="sub">朗读引擎：</span><span class="sub" id="speechStatus"></span><button class="btn sm" id="testSpeakBtn">测试朗读</button></div>
+
+        <div class="row first"><span class="sub">界面主题：</span>
+          <select class="sel" id="setTheme"><option value="light">浅色</option><option value="dark">深色</option></select>
+        </div>
+
+        <div class="row first"><span class="sub">默认卡片模式：</span>
+
+          <div class="seg" id="defaultMode"><button data-mode="translate">翻译卡</button><button data-mode="blank">空白卡</button></div>
+
+        </div>
+
+        <p>空白卡默认不显示任何注释；点一下卡片显示「音标 + 中文释义」，再点一下隐藏，点「显示答案」可看完整例句与结构。</p>
+
+      </div>
+
+      <div class="setting-card">
+
+        <h3>学习档案与记录导入导出</h3>
+
+        <p id="archiveInfo"></p>
+
+        <p>纯本地保存，无账号、无云服务。可随时导出完整记录文件（含设置、复习计划、自测剔除清单与历史），换设备时导入即可恢复。</p>
+
+        <div class="row first">
+
+          <button class="btn sm" id="setExport">导出记录 (JSON)</button>
+
+          <button class="btn sm" id="setImport">导入记录 (JSON)</button>
+
+          <button class="btn sm" id="setCsv">导出学习明细 (CSV)</button>
+
+          <button class="btn sm bad" id="resetBtn">重置全部进度</button>
+
+        </div>
+
+        <p style="margin-top:10px">导入记录会覆盖当前设备上的学习记录与设置，请在覆盖前先导出一份当前备份。</p>
+
+      </div>
+
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+
+      <h3 style="margin:0 0 6px;font-size:15px">未来 7 天到期复习量</h3>
+
+      <div class="week" id="dueChart"></div>
+
+    </div>
+
+  </section>
+
+
+
+  <div class="source">
+
+    <b>资料与保存说明：</b>当前版本 v2.1.0（2026-12-31）。本版新增/修复：朗读按钮始终读当前显示的单词（打乱顺序也稳定、重复点击不跳词）；背诵页新增「已学习（今日）」可视化清单；今日学习考试只从这份已学清单打乱抽题；考试模式改为可自由选择：听写（给读音写英文和中文翻译）/ 给英文写中文（输入）/ 给中文写英文（输入）/ 混合（前三种随机）；朗读音量增大（安卓自动提高媒体音量并满音量朗读，网页满音量）；本版包含：语音朗读（安卓原生 TextToSpeech 桥接 + 网页/EXE 的 Web Speech 回退 + 设置页「朗读引擎/测试朗读」；安卓 WebView 之前没有 speechSynthesis 导致无声且「听音辨义」被回退）；源码模块化为 data/core/speech/ui/ai/decks/exam/ledger/app，构建时合并为离线单文件（source/build.py）；保留背诵范围自选、今日背诵记录/进度、学习台账、三类考试、先考后复习、自适应算法、听音辨义与 7 天预测。大纲词汇来自开源项目 NETEMVocabulary（exam-data/NETEMVocabulary，CC BY-NC-SA 4.0），按《2025 年全国硕士研究生招生考试英语（一）考试大纲》附录 1 整理，共 5532 个主词，含英式音标、释义、补充释义（词性 + 多义项）、词频与真题/新闻例句（例句译文为机器翻译，供参考，以官方大纲与真题语境为准）。补充释义参考开源词典 ECDICT（MIT 许可）；部分例句为真题/语料节选，已在来源中标注「节选」。词根记忆来自开源项目 wordroot-analyzer（MIT，基于 ECDICT）与 English_Wordroot_Collection；联想记忆来自开源项目 vocabulary-corpus（MIT，AI 辅助生成，仅供趣味记忆参考，请以词典与语境为准）；「词卡广场」新增「雅思 7 分核心词汇」卡组（基于公开雅思核心词表整理）。词根记忆与联想记忆为两个独立模块，可在单词卡工具栏或设置页分别开关；所有单词卡（大纲词、短语、长难句、社区卡组与自建卡组）都可编辑或清空这两类记忆（内置卡保存为个人覆盖，自建卡写入卡组条目），也可用已配置的 AI 接口为任意卡片生成词根/联想记忆；个人覆盖随导出记录一起备份。本应用为纯本地离线网页，不含账号、登录或云服务；所有学习与自测记录保存在当前设备浏览器本地，换设备时用右上角「导出记录 / 导入记录」迁移进度（API Key 不随记录导出）。「AI 助手」为可选功能，需自行配置 OpenAI 兼容接口与密钥，仅在你主动点击讲解时向该服务商发送对应词条或输入内容。「我的词卡」支持自建卡组并复用全套背诵功能；「词卡广场」为基于 GitHub 的零成本社区共享，不含付费后端；「考试模式」提供「今日学习考试」（只考今日已学新词/已学习清单，打乱抽题，须当日完成）、「复习词汇测试」（到期复习词，建议先考后复习）与「错词重试」（错题本）；考试模式可选听写（给读音写英文和中文翻译）/给英文写中文/给中文写英文/混合；支持题量/时限/及格线设置、自动交卷、成绩报告、考试记录、错题本与成绩 CSV；考试记录、错题本保存在本机，答对自动移出错题本，考试结果可按设置自动调整复习计划。API 密钥与 AI 对话历史不随学习记录备份导出。代码许可：v1.0.7 起采用 Source-Available License 1.0（非 OSI 开源），v1.0.0–v1.0.6 旧版为 MIT；词库等第三方数据按各自许可（详见 LICENSE、NOTICE）。
+
+  </div>
+
+</div>
+
+<div id="printGrid"></div>
+
+<div id="toast"></div>
+
+
+
+<script>
+/*__APP__*/
+</script>
+
+</body>
+
+</html>
+
